@@ -82,7 +82,11 @@
   .legend { position: absolute; right: 20px; bottom: 18px; font-family: var(--mono); font-size: 11.5px; color: var(--faint);
             display: flex; gap: 16px; flex-wrap: wrap; justify-content: flex-end; left: 20px; }
   .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
-  .legend .dash { width: 16px; height: 0; border-radius: 0; border-top: 1px dashed var(--gold); vertical-align: 3px; }
+  .legend .dash { width: 16px; height: 0; border-radius: 0; border-top: 1.5px dashed var(--gold); vertical-align: 3px; }
+  .legend .sq { border-radius: 2px; }
+  .legend .grad { width: 24px; height: 6px; border-radius: 3px; vertical-align: 1px; background: linear-gradient(90deg, #96bcff, #ffecd4, #ffb25c); }
+  .legend .line { width: 16px; height: 0; border-radius: 0; border-top: 1.5px solid rgba(255,255,255,.75); vertical-align: 3px; }
+  .legend .ring { background: rgba(5,7,15,.8); border: 1px dashed rgba(255,255,255,.7); width: 9px; height: 9px; }
 
   /* ---------- sections ---------- */
   section { padding: 84px 0; border-bottom: 1px solid var(--line); position: relative; }
@@ -125,12 +129,22 @@
     background: linear-gradient(180deg, rgba(5,7,15,.15), transparent 30%, transparent 70%, rgba(5,7,15,.3)); }
   .ln { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; transform: translateX(-1px); z-index: 1; }
   .ln.abs { background: rgba(5,7,15,.88); }
+  .ln.mask { width: 8px; transform: translateX(-4px); background: repeating-linear-gradient(45deg, rgba(5,7,15,.55) 0 2px, transparent 2px 4px); }
+  .ln.mask span { bottom: calc(100% + 6px); font-style: italic; }
   .ln.em { background: #fff; box-shadow: 0 0 8px 2px rgba(255,255,255,.75); }
   .ln span { position: absolute; left: 50%; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
   .ln.abs span { bottom: calc(100% + 6px); }
   .ln.em span, .ln.below span { top: calc(100% + 6px); }
   @media (max-width: 480px) { .ln.below span { display: none; } }
   .spec-axis { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--faint); margin-top: -4px; }
+  .spec-align { padding: 0 1.153% 0 7.185%; }   /* matches the plot's axes inside the image */
+  .spec-align .spec-band { height: 16px; margin-bottom: 6px; }
+  .spec-plot { display: block; background: #fff; border-radius: 8px; overflow: hidden; line-height: 0; margin-top: 30px; }
+  .ln span em { font-style: inherit; }
+  @media (max-width: 560px) { .ln span .wide { display: none; } .spec-plot { margin-top: 14px; } }
+  .spec-plot img { width: 100%; height: auto; display: block; }
+  figure.spec figcaption .k { font-weight: 600; color: var(--text, #e8ecf6); }
+  figure.spec figcaption .k.grey { color: #b9bcc4; } figure.spec figcaption .k.red { color: #ff6b6b; } figure.spec figcaption .k.green { color: #5fd16f; }
   figure.spec figcaption { margin-top: 16px; color: var(--muted); font-size: 15px; }
 
   .methods { font-family: var(--mono); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -185,7 +199,7 @@
     <div class="hero-text">
       <p class="eyebrow">Astrophysics · University of Southern Queensland</p>
       <h1>How do black holes shape the <em>galaxies</em> around them?</h1>
-      <p class="lede">I look for the fingerprints of supermassive black holes in the stars of their host galaxies, using integral field spectroscopy from the Anglo-Australian and Very Large Telescopes.</p>
+      <p class="lede">I look for the fingerprints of supermassive black holes in the stars of their host galaxies, using integral field spectroscopy from the Very Large Telescope.</p>
       <div class="btns">
         <a class="btn primary" href="#research">Explore the research</a>
         <a class="btn" href="#contact">Get in touch</a>
@@ -193,10 +207,10 @@
     </div>
   </div>
   <div class="legend" aria-hidden="true">
-    <span><i style="background:#f2b45a;box-shadow:0 0 6px #f2b45a"></i>older stars</span>
-    <span><i style="background:#8cb8ff;box-shadow:0 0 6px #8cb8ff"></i>younger stars</span>
-    <span><i style="background:#ff7aa8;box-shadow:0 0 6px #ff7aa8"></i>star-forming regions</span>
-    <span><i class="dash"></i>elliptical annuli</span>
+    <span><i class="line"></i>inner / outer zone boundary (1 R<sub>e</sub>)</span>
+    <span><i class="dash"></i>2 R<sub>e</sub> analysis limit</span>
+    <span><i class="ring"></i>masked nucleus</span>
+    <span><i class="grad"></i>stars: younger → older</span>
   </div>
 </header>
 
@@ -217,42 +231,47 @@
 
     <p>We think every large galaxy has a supermassive black hole at its centre. When gas falls onto it, the black hole lights up as an active galactic nucleus (AGN), one of the brightest objects in the Universe. Theory says the energy from AGN should heat or blow away gas and shut down star formation in their host galaxies. Direct evidence of this in real galaxies, however, is still hard to find.</p>
 
-    <p>My master's research at the University of Southern Queensland looks for that evidence in the galaxies' stars. Using integral field spectroscopy from the Very Large Telescope's <a href="https://www.eso.org/sci/facilities/paranal/instruments/muse.html" target="_blank" rel="noopener">MUSE</a> and the Anglo-Australian Telescope's <a href="https://aat.anu.edu.au/science/instruments/current/koala/overview" target="_blank" rel="noopener">KOALA</a> instruments, I mapped stellar ages and chemical compositions across 32 nearby galaxies with bright, unobscured AGN from the <a href="https://www.cars-survey.org" target="_blank" rel="noopener">Close AGN Reference Survey (CARS)</a>. I compared them with 46 carefully matched galaxies whose black holes are quiet.</p>
+    <p>My master's research at the University of Southern Queensland looks for that evidence in the galaxies' stars. Using integral field spectroscopy from the Very Large Telescope's <a href="https://www.eso.org/sci/facilities/paranal/instruments/muse.html" target="_blank" rel="noopener">MUSE</a> instrument, I mapped stellar ages and chemical compositions across 31 nearby galaxies with bright, unobscured AGN from the <a href="https://www.cars-survey.org" target="_blank" rel="noopener">Close AGN Reference Survey (CARS)</a>. I compared them with 45 galaxies whose black holes are quiet, matched in stellar mass, redshift and inclination, and analysed both samples in exactly the same way. A supplementary cross-check used the Anglo-Australian Telescope's <a href="https://aat.anu.edu.au/science/instruments/current/koala/overview" target="_blank" rel="noopener">KOALA</a> instrument.</p>
 
     <div class="stats">
-      <div><b>32</b><span>AGN host galaxies</span></div>
-      <div><b>46</b><span>matched quiet galaxies</span></div>
+      <div><b>31</b><span>AGN host galaxies</span></div>
+      <div><b>45</b><span>matched quiet galaxies</span></div>
       <div><b>VLT</b><span>MUSE integral field spectroscopy</span></div>
     </div>
 
     <figure class="spec">
-      <p class="spec-title">The light I fit · 4800–7400 Å</p>
-      <div class="spec-band" role="img" aria-label="Optical spectrum from 4800 to 7400 Ångströms with absorption lines H-beta, magnesium b, iron 5270, sodium D and H-alpha, and the oxygen-III emission line">
-        <div class="ln abs" style="--x:2.3%"><span>Hβ</span></div>
-        <div class="ln em" style="--x:8%"><span>[O III]</span></div>
-        <div class="ln abs" style="--x:14.4%"><span>Mg b</span></div>
-        <div class="ln abs below" style="--x:18.1%"><span>Fe</span></div>
-        <div class="ln abs" style="--x:42%"><span>Na D</span></div>
-        <div class="ln abs" style="--x:67.8%"><span>Hα</span></div>
+      <p class="spec-title">The light I fit · rest-frame 4800–7400 Å · HE 0108−4743</p>
+      <div class="spec-align">
+        <div class="spec-band" role="img" aria-label="Colour strip from 4800 to 7400 Ångströms marking H-beta, oxygen-III, magnesium b, the masked sodium D window, H-alpha with nitrogen-II, and sulphur-II">
+          <div class="ln abs" style="--x:2.3%"><span>Hβ</span></div>
+          <div class="ln em below" style="--x:8%"><span>[O III]</span></div>
+          <div class="ln abs" style="--x:14.4%"><span>Mg b</span></div>
+          <div class="ln mask" style="--x:42%"><span>Na D<em class="wide"> (masked)</em></span></div>
+          <div class="ln abs" style="--x:67.8%"><span>Hα · [N II]</span></div>
+          <div class="ln em below" style="--x:74%"><span>[S II]</span></div>
+        </div>
       </div>
-      <div class="spec-axis"><span>4800 Å</span><span>6100 Å</span><span>7400 Å</span></div>
-      <figcaption>Dark lines are light absorbed in the atmospheres of stars, and how deep they are tells you the age and chemical make-up of the stellar population. Bright lines such as [O III] come from gas lit up by the black hole, so they're modelled and removed first.</figcaption>
+      <a class="spec-plot" href="img/he0108-4743-fit.png" target="_blank" rel="noopener" title="Open full size">
+        <img src="img/he0108-4743-fit.png" width="1691" height="1616" loading="lazy" alt="Three stacked spectra from inner, middle and outer Voronoi bins of HE 0108−4743, each showing the original spectrum with emission lines in grey, the emission-cleaned spectrum in black, the pPXF best fit in red closely tracing it, and small green residuals near zero. Inner bin: age 5.3 ± 0.7 Gyr, [M/H] −0.82; middle: 3.9 ± 0.6 Gyr, −0.62; outer: 4.0 ± 1.2 Gyr, −0.68. Grey vertical bands mark masked regions.">
+      </a>
+      <figcaption>A real fit from my thesis: three Voronoi bins in HE 0108−4743, near the centre, mid-disc and in the outskirts. <span class="k grey">Grey</span> is the observed spectrum, <span class="k">black</span> is the same light after the glowing gas has been modelled and removed, <span class="k red">red</span> is pPXF's best-fitting mix of model stellar populations, and <span class="k green">green</span> is what's left over, typically just a few per cent. pPXF fits every pixel, not just the labelled lines. Shaded bands are left out of the fit: Na D, where interstellar gas also absorbs, and three night-sky lines, which land at shifted wavelengths because the plot is in the galaxy's rest frame. The bright nucleus, including its broad AGN lines, was removed before any of this.</figcaption>
     </figure>
 
     <div class="callout">
       <p class="kicker">What I found</p>
-      <p>The AGN host galaxies show no sign that their black holes are shutting down star formation. Instead, their centres are younger relative to their outer regions than those of quiet galaxies. This points to a shared gas supply that fuels both the black hole and new stars. It suggests the AGN we see today have not yet been active long enough to leave a lasting mark. Each AGN shines brightly for only a brief part of its life, while stars record billions of years of history.</p>
+      <p>Most of the AGN host galaxies have gentle gradients, with centres that are younger and richer in heavy elements than their outskirts (younger in 25 of 31, more metal-rich in 25 of 31). I found no sign that their black holes are currently shutting down star formation. Instead, on average their centres are younger relative to their outer regions than those of quiet galaxies, although this difference is tentative: it always points the same way, but is statistically significant in only about 60% of tests that allow for measurement uncertainty. A shared central gas supply that fuels both the black hole and new stars appears to explain this best. It suggests the AGN we see today have not yet been active long enough to leave a lasting mark. Each AGN shines brightly for only a brief part of its life, while stars record billions of years of history.</p>
     </div>
 
     <div class="callout next">
       <p class="kicker">What's next</p>
-      <p>I'm supervised by Dr Rebecca McElroy, and I plan to continue this work as a PhD. That work will combine multiple telescopes and wavelengths to trace when, and whether, supermassive black holes switch star formation off in their host galaxies.</p>
+      <p>My master's research was supervised by Dr Rebecca McElroy, and I plan to continue this work as a PhD. That work will combine multiple telescopes and wavelengths to trace when, and whether, supermassive black holes switch star formation off in their host galaxies: larger integral field samples such as the Hector survey, molecular gas maps from ALMA, decades of AGN variability, and black holes in quieter, jet-driven modes that CARS doesn't cover.</p>
     </div>
 
     <h3 class="group-label" style="margin-top:44px">Methods &amp; tools</h3>
     <ul class="methods">
       <li>MUSE IFU spectroscopy</li><li>nGIST / pPXF</li><li>MILES SSP templates</li>
-      <li>Voronoi binning</li><li>Elliptical annuli</li><li>BPT diagnostics</li><li>GALFIT</li>
+      <li>MILES BaSTI baseFe models (Chabrier IMF)</li><li>Voronoi binning</li><li>R<sub>e</sub>-normalised inner/outer zones</li><li>BPT diagnostics</li><li>GALFIT</li>
+      <li>QDeblend3D / AGN_decompose</li><li>HδA / D<sub>n</sub>4000 indices</li><li>Bootstrap resampling</li>
     </ul>
   </div>
 </section>
@@ -267,7 +286,7 @@
     <ul class="list">
       <li>
         <div class="title">Too Soon to Quench? Stellar Population Gradients of Type 1 AGN Hosts and Matched Inactive Galaxies</div>
-        <div class="meta">Master's thesis, University of Southern Queensland · in preparation, 2026</div>
+        <div class="meta">Master's thesis, University of Southern Queensland · submitted November 2026 · PDF available after final results (January 2027)</div>
       </li>
     </ul>
 
@@ -279,7 +298,10 @@
         <div class="meta">Conference or seminar name · City · Month Year</div>
       </li>
       -->
-      <li class="empty"><div class="meta">Coming soon.</div></li>
+      <li>
+        <div class="title"><a href="files/IBiS_presentation_mattb.ppt" target="_blank" rel="noopener"></a>Stellar population gradients of Type 1 AGN hosts and matched inactive galaxies</div>
+        <div class="meta">IFS Based in Sydney group · Sydney · August 2026</div>
+      </li>
     </ul>
 
     </div>
@@ -354,12 +376,28 @@
         <div class="title"><a href="https://ui.adsabs.harvard.edu/abs/10.1117/12.856027/abstract" target="_blank" rel="noopener">The MUSE second-generation VLT instrument</a></div>
         <div class="meta">Bacon et al. (2010) · Proc. SPIE 7735 — The integral field spectrograph behind the data.</div>
       </li>
+      <li>
+        <div class="title"><a href="https://doi.eso.org/10.18727/0722-6691/5263" target="_blank" rel="noopener">The Close AGN Reference Survey (CARS): Data Release 1 and Beyond</a></div>
+        <div class="meta">McElroy et al. (2022) · The Messenger 187, 3 — An overview of CARS DR1, including the interacting-galaxy classifications used in my sample.</div>
+      </li>
+      <li>
+        <div class="title"><a href="https://ui.adsabs.harvard.edu/abs/2022A&amp;A...659A.125S/abstract" target="_blank" rel="noopener">The Close AGN Reference Survey (CARS): No obvious signature of AGN feedback on star formation, but subtle trends</a></div>
+        <div class="meta">Smirnova-Pinchukova et al. (2022) · A&amp;A 659, A125 — Star formation in the CARS hosts, and the source of their structural parameters.</div>
+      </li>
     </ul>
     <h4 class="subgroup">Separating the AGN from its host</h4>
     <ul class="list">
       <li>
         <div class="title"><a href="https://ui.adsabs.harvard.edu/abs/10.1051/0004-6361/201220076/abstract" target="_blank" rel="noopener">The properties of the extended warm ionised gas around low-redshift QSOs</a></div>
-        <div class="meta">Husemann et al. (2013) · A&amp;A 549, A43 — Deblending the bright nucleus from the host galaxy light in integral field data.</div>
+        <div class="meta">Husemann et al. (2013) · A&amp;A 549, A43 — Deblending the bright nucleus from the host galaxy light in integral field data (QDeblend3D).</div>
+      </li>
+      <li>
+        <div class="title"><a href="https://ui.adsabs.harvard.edu/abs/2014MNRAS.443..755H/abstract" target="_blank" rel="noopener">Integral field spectroscopy of nearby QSOs – I. ENLR size–luminosity relation, ongoing star formation and resolved gas-phase metallicities</a></div>
+        <div class="meta">Husemann et al. (2014) · MNRAS 443, 755 — QDeblend3D applied to a larger QSO sample; the method used to clean the CARS MUSE cubes.</div>
+      </li>
+      <li>
+        <div class="title"><a href="https://ui.adsabs.harvard.edu/abs/2025MNRAS.536..752I/abstract" target="_blank" rel="noopener">An iterative method to deblend AGN–host contributions for integral field spectroscopic observations</a></div>
+        <div class="meta">Ibarra-Medel et al. (2025) · MNRAS 536, 752 — AGN_decompose, used to remove the nucleus from the KOALA cubes for my cross-check.</div>
       </li>
       <li>
         <div class="title"><a href="https://ui.adsabs.harvard.edu/abs/10.1088/0004-6256/139/6/2097/abstract" target="_blank" rel="noopener">Detailed decomposition of galaxy images II: beyond axisymmetric models (GALFIT)</a></div>
@@ -486,17 +524,23 @@
 document.getElementById('yr').textContent = new Date().getFullYear();
 
 /* Hero sky: twinkling stars, an occasional meteor, and a slowly rotating
-   spiral galaxy coloured by stellar age (gold core → blue outskirts),
-   overlaid with the elliptical annuli used to bin real galaxies. */
+   spiral galaxy, overlaid with the zone scheme from the thesis: the inner
+   (0–1 Re) / outer (1–2 Re) boundary, the 2 Re analysis limit and the
+   masked nucleus. */
 (() => {
   const c = document.getElementById('sky'), x = c.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W, H, stars = [], gal = [], G = {}, rot = 0, meteor = null, running = true;
+  let W, H, stars = [], gal = [], G = {}, rot = 0, meteor = null, running = true, bins = null;
   const rand = (a, b) => a + Math.random() * (b - a);
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const GOLD = [255, 192, 115], CREAM = [255, 236, 212], BLUE = [140, 180, 255], PINK = [255, 122, 168];
-  const colorAt = f => f < .35 ? mix(GOLD, CREAM, f / .35) : mix(CREAM, BLUE, Math.min(1, (f - .35) / .65));
+  /* Colour by stellar age, following the thesis result: most CARS hosts have
+     shallow gradients with a younger, more metal-rich inner zone, so stars
+     shade gently from blue-white in the centre (younger) through cream at
+     1 Re to warm gold by 2 Re (older). r is in units of R; 1 Re = .47 R. */
+  const YOUNG = [150, 188, 255];
+  const colorAt = f => f < .47 ? mix(YOUNG, CREAM, f / .47) : mix(CREAM, [255, 178, 92], Math.min(1, (f - .47) / .47));
   const rgba = (col) => `rgba(${col.map(Math.round).join(',')},`;
 
   function buildGalaxy() {
@@ -505,14 +549,14 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     for (let i = 0; i < N; i++) {
       const k = Math.random(); let r, th, s, col, a;
       if (k < .18) {                         // bulge
-        r = Math.abs(gauss()) * .11; th = rand(0, 6.283); col = GOLD; s = rand(.6, 1.4); a = rand(.35, .8);
+        r = Math.abs(gauss()) * .11; th = rand(0, 6.283); const k2 = Math.random(); col = k2 < .5 ? YOUNG : k2 < .85 ? CREAM : GOLD; s = rand(.6, 1.4); a = rand(.35, .8);
       } else if (k < .82) {                  // two logarithmic spiral arms
-        r = r0 + Math.pow(Math.random(), .8) * (1 - r0);
+        r = r0 + Math.pow(Math.random(), .8) * (.92 - r0);
         th = (Math.random() < .5 ? 0 : Math.PI) + Math.log(r / r0) / pitch + gauss() * .26 * (1 - r * .4);
         col = colorAt(r); s = rand(.5, 1.5); a = rand(.25, .85);
-        if (r > .3 && Math.random() < .06) { col = PINK; s = rand(1.2, 2.2); a = .9; }
+        if (r > .12 && Math.random() < (r < .47 ? .07 : .035)) { col = PINK; s = rand(1.2, 2.2); a = .9; }   // star formation, more of it inside 1 Re
       } else {                               // diffuse disc
-        r = Math.pow(Math.random(), .6); th = rand(0, 6.283); col = colorAt(r); s = rand(.4, 1); a = rand(.1, .35);
+        r = Math.pow(Math.random(), .6) * .92; th = rand(0, 6.283); col = colorAt(r); s = rand(.4, 1); a = rand(.1, .35);
       }
       gal.push({ r, th, s, c: rgba(col), a });
     }
@@ -531,6 +575,13 @@ document.getElementById('yr').textContent = new Date().getFullYear();
       c: Math.random() < .85 ? '255,255,255' : (Math.random() < .5 ? '255,210,160' : '170,200,255')
     }));
     buildGalaxy();
+    buildBins();
+  }
+
+  /* Zone geometry: Re-normalised ellipses and a PSF-sized nuclear mask. */
+  function buildBins() {
+    const Re = G.R * .47;   // 2 Re encloses nearly all of the disc and arms (stars reach r = R)
+    bins = { Re, maskR: Re * .12 };
   }
 
   function draw(now) {
@@ -545,7 +596,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     // central glow
     x.save(); x.translate(cx, cy); x.rotate(pa); x.scale(1, q);
     const g = x.createRadialGradient(0, 0, 0, 0, 0, R * .5);
-    g.addColorStop(0, 'rgba(255,214,150,.6)'); g.addColorStop(.25, 'rgba(255,190,120,.2)'); g.addColorStop(1, 'rgba(255,190,120,0)');
+    g.addColorStop(0, 'rgba(170,198,255,.5)'); g.addColorStop(.3, 'rgba(200,210,255,.14)'); g.addColorStop(1, 'rgba(255,200,140,0)');
     x.fillStyle = g; x.beginPath(); x.arc(0, 0, R * .5, 0, 6.283); x.fill(); x.restore();
     // stars of the galaxy
     x.globalCompositeOperation = 'lighter';
@@ -554,10 +605,27 @@ document.getElementById('yr').textContent = new Date().getFullYear();
       x.fillStyle = p.c + p.a + ')'; x.fillRect(cx + lx * cp - ly * sp, cy + lx * sp + ly * cp, p.s, p.s);
     }
     x.globalCompositeOperation = 'source-over';
-    // elliptical annuli
-    x.setLineDash([3, 5]); x.lineWidth = 1; x.strokeStyle = 'rgba(242,180,90,.38)';
-    for (const f of [.22, .46, .72, 1.0]) { x.beginPath(); x.ellipse(cx, cy, R * f, R * f * q, pa, 0, 6.283); x.stroke(); }
-    x.setLineDash([]); x.restore();
+    // inner/outer zone boundaries, labels and the masked nucleus
+    if (bins) {
+      const ring = (f, col, dash) => {
+        x.lineWidth = 1.3; x.strokeStyle = col; x.setLineDash(dash);
+        x.beginPath(); x.ellipse(cx, cy, bins.Re * f, bins.Re * f * q, pa, 0, 6.283); x.stroke(); x.setLineDash([]);
+      };
+      ring(1, 'rgba(255,255,255,.7)', []);
+      ring(2, 'rgba(242,180,90,.7)', [6, 5]);
+      if (W >= 760) {                                  // small labels on the upper-right of each ellipse
+        x.font = '11px "JetBrains Mono", ui-monospace, monospace'; x.textBaseline = 'middle';
+        const lab = (f, txt, col) => {
+          const th = -1.15, u = bins.Re * f * Math.cos(th), v = bins.Re * f * q * Math.sin(th);
+          x.fillStyle = col; x.fillText(txt, cx + u * cp - v * sp + 6, cy + u * sp + v * cp - 13);
+        };
+        lab(1, '1 Rₑ', 'rgba(255,255,255,.85)'); lab(2, '2 Rₑ', 'rgba(242,180,90,.9)');
+      }
+      x.fillStyle = 'rgba(5,7,15,.6)'; x.beginPath(); x.arc(cx, cy, bins.maskR, 0, 6.283); x.fill();
+      x.setLineDash([2, 3]); x.lineWidth = 1; x.strokeStyle = 'rgba(255,255,255,.7)';
+      x.beginPath(); x.arc(cx, cy, bins.maskR, 0, 6.283); x.stroke(); x.setLineDash([]);
+    }
+    x.restore();
     // meteor
     if (!reduce && !meteor && Math.random() < .0025)
       meteor = { x: rand(W * .05, W * .6), y: rand(0, H * .35), t: 0, a: rand(.3, .6), len: rand(90, 170) };
